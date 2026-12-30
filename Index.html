@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roshan Ji Tailor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f8;color:#202431;font-family:Arial,sans-serif}
+header{background:#17243a;color:white;padding:22px 18px;border-radius:0 0 20px 20px}
+header h2{margin:0;font-size:22px}
+header p{margin:7px 0 0;color:#cbd5e1;font-size:13px}
+main{padding:16px;max-width:650px;margin:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:17px;border-radius:13px;box-shadow:0 2px 8px #0000000a;margin-bottom:12px}
+.card small{color:#687386}
+.card h2{margin:9px 0 0;color:#17243a}
+h3{font-size:17px;margin:18px 0 12px}
+input,select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #d9dee7;font-size:15px;margin:5px 0}
+button{background:#17243a;color:white;border:0;font-weight:bold;cursor:pointer}
+.secondary{background:#e9edf4;color:#17243a}
+.order{border-left:4px solid #d49a43}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+nav{display:flex;gap:7px;overflow:auto;margin:15px 0}
+nav button{min-width:100px;font-size:12px;padding:12px 7px}
+.hidden{display:none}
+.delete{background:#b83232;padding:8px;width:auto;font-size:12px}
+.tag{font-size:12px;color:#16754b}
+</style>
+</head>
+<body>
+<header>
+<h2>✂ ROSHAN JI TAILOR</h2>
+<p>Smart Tailoring Shop Management</p>
+</header>
+
+<main>
+<div class="stats">
+<div class="card"><small>कुल ग्राहक</small><h2 id="totalCustomers">0</h2></div>
+<div class="card"><small>कुल ऑर्डर</small><h2 id="totalOrders">0</h2></div>
+<div class="card"><small>कुल कमाई</small><h2 id="totalIncome">₹0</h2></div>
+<div class="card"><small>बाकी पेमेंट</small><h2 id="pending">₹0</h2></div>
+</div>
+
+<nav>
+<button onclick="show('customers')">ग्राहक</button>
+<button onclick="show('orders')">ऑर्डर</button>
+<button onclick="show('measure')">नाप</button>
+<button onclick="show('history')">हिस्ट्री</button>
+</nav>
+
+<section id="customers">
+<div class="card">
+<h3>➕ नया ग्राहक जोड़ें</h3>
+<input id="cname" placeholder="ग्राहक का नाम">
+<input id="phone" placeholder="मोबाइल नंबर" inputmode="numeric">
+<button onclick="addCustomer()">ग्राहक सेव करें</button>
+</div>
+<h3>ग्राहकों की लिस्ट</h3>
+<div id="customerList"></div>
+</section>
+
+<section id="orders" class="hidden">
+<div class="card">
+<h3>✂ नया सिलाई ऑर्डर</h3>
+<input id="oname" placeholder="ग्राहक का नाम">
+<select id="cloth">
+<option>शर्ट</option><option>पैंट</option>
+<option>कुर्ता</option><option>पायजामा</option>
+<option>ब्लाउज</option><option>अन्य</option>
+</select>
+<input id="price" type="number" placeholder="कुल सिलाई पैसे ₹">
+<input id="advance" type="number" placeholder="जमा पैसे ₹">
+<label>डिलीवरी तारीख</label>
+<input id="delivery" type="date">
+<button onclick="addOrder()">ऑर्डर सेव करें</button>
+</div>
+</section>
+
+<section id="measure" class="hidden">
+<div class="card">
+<h3>📏 ग्राहक की कपड़ों की नाप</h3>
+<input id="mname" placeholder="ग्राहक का नाम">
+<input id="chest" placeholder="छाती (Chest)">
+<input id="waist" placeholder="कमर (Waist)">
+<input id="shoulder" placeholder="कंधा (Shoulder)">
+<input id="sleeve" placeholder="बाजू (Sleeve)">
+<input id="length" placeholder="लंबाई (Length)">
+<button onclick="addMeasure()">नाप सेव करें</button>
+</div>
+<div id="measureList"></div>
+</section>
+
+<section id="history" class="hidden">
+<h3>📋 ऑर्डर हिस्ट्री</h3>
+<div id="orderList"></div>
+</section>
+</main>
+
+<script>
+let customers=JSON.parse(localStorage.getItem('rjt_customers')||'[]');
+let orders=JSON.parse(localStorage.getItem('rjt_orders')||'[]');
+let measures=JSON.parse(localStorage.getItem('rjt_measures')||'[]');
+
+function save(){
+localStorage.setItem('rjt_customers',JSON.stringify(customers));
+localStorage.setItem('rjt_orders',JSON.stringify(orders));
+localStorage.setItem('rjt_measures',JSON.stringify(measures));
+render();
+}
+function show(id){
+['customers','orders','measure','history'].forEach(x=>{
+document.getElementById(x).classList.toggle('hidden',x!==id);
+});
+}
+function addCustomer(){
+let name=document.getElementById('cname').value.trim();
+let phone=document.getElementById('phone').value.trim();
+if(!name){alert('ग्राहक का नाम लिखें');return}
+customers.push({name,phone});
+document.getElementById('cname').value='';
+document.getElementById('phone').value='';
+save();alert('ग्राहक सेव हो गया');
+}
+function addOrder(){
+let name=document.getElementById('oname').value.trim();
+let cloth=document.getElementById('cloth').value;
+let price=Number(document.getElementById('price').value);
+let advance=Number(document.getElementById('advance').value);
+let delivery=document.getElementById('delivery').value;
+if(!name||!price||price<0||advance<0||advance>price){
+alert('नाम और सही पैसे भरें');return;
+}
+orders.push({name,cloth,price,advance,delivery,date:new Date().toLocaleDateString('hi-IN')});
+['oname','price','advance','delivery'].forEach(x=>document.getElementById(x).value='');
+save();alert('ऑर्डर सेव हो गया');
+}
+function addMeasure(){
+let name=document.getElementById('mname').value.trim();
+if(!name){alert('ग्राहक का नाम लिखें');return}
+let data={name};
+['chest','waist','shoulder','sleeve','length'].forEach(x=>{
+data[x]=document.getElementById(x).value;
+document.getElementById(x).value='';
+});
+measures.push(data);
+document.getElementById('mname').value='';
+save();alert('नाप सेव हो गई');
+}
+function removeItem(type,index){
+if(!confirm('क्या आप इसे हटाना चाहते हैं?'))return;
+if(type==='customer')customers.splice(index,1);
+if(type==='order')orders.splice(index,1);
+if(type==='measure')measures.splice(index,1);
+save();
+}
+function render(){
+document.getElementById('totalCustomers').textContent=customers.length;
+document.getElementById('totalOrders').textContent=orders.length;
+let income=orders.reduce((s,o)=>s+o.advance,0);
+let pending=orders.reduce((s,o)=>s+o.price-o.advance,0);
+document.getElementById('totalIncome').textContent='₹'+income;
+document.getElementById('pending').textContent='₹'+pending;
+
+document.getElementById('customerList').innerHTML=customers.map((c,i)=>
+`<div class="card"><div class="row"><b>${safe(c.name)}</b><button class="delete" onclick="removeItem('customer',${i})">हटाएँ</button></div><small>${safe(c.phone)}</small></div>`).join('')||'अभी कोई ग्राहक नहीं है';
+
+document.getElementById('orderList').innerHTML=orders.map((o,i)=>
+`<div class="card order"><div class="row"><b>${safe(o.name)}</b><button class="delete" onclick="removeItem('order',${i})">हटाएँ</button></div><p>${safe(o.cloth)} · ₹${o.price}</p><p>जमा: ₹${o.advance} | बाकी: ₹${o.price-o.advance}</p><small>डिलीवरी: ${safe(o.delivery||'तय नहीं')}</small></div>`).join('')||'अभी कोई ऑर्डर नहीं है';
+
+document.getElementById('measureList').innerHTML=measures.map((m,i)=>
+`<div class="card"><div class="row"><b>${safe(m.name)}</b><button class="delete" onclick="removeItem('measure',${i})">हटाएँ</button></div><p>छाती: ${safe(m.chest)} | कमर: ${safe(m.waist)}</p><p>कंधा: ${safe(m.shoulder)} | बाजू: ${safe(m.sleeve)}</p><p>लंबाई: ${safe(m.length)}</p></div>`).join('');
+}
+function safe(s){
+return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+</html>
