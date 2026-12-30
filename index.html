@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -11,7 +10,7 @@ body{margin:0;background:#f4f5f8;color:#202431;font-family:Arial,sans-serif}
 header{background:#17243a;color:white;padding:22px 18px;border-radius:0 0 20px 20px}
 header h2{margin:0;font-size:22px}
 header p{margin:7px 0 0;color:#cbd5e1;font-size:13px}
-main{padding:16px;max-width:650px;margin:auto}
+main{padding:16px;max-width:700px;margin:auto}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:white;padding:17px;border-radius:13px;box-shadow:0 2px 8px #0000000a;margin-bottom:12px}
 .card small{color:#687386}
@@ -26,7 +25,16 @@ nav{display:flex;gap:7px;overflow:auto;margin:15px 0}
 nav button{min-width:100px;font-size:12px;padding:12px 7px}
 .hidden{display:none}
 .delete{background:#b83232;padding:8px;width:auto;font-size:12px}
+.edit{background:#e9edf4;color:#17243a;padding:8px;width:auto;font-size:12px}
 .tag{font-size:12px;color:#16754b}
+.measure-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.measure-grid input{margin:0;min-width:0}
+.measure-help{font-size:12px;color:#687386;line-height:1.5;margin:7px 0 12px}
+.measure-item{border-left:4px solid #d49a43}
+.measure-values{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:13px}
+.measure-values span{background:#f4f5f8;padding:8px;border-radius:7px}
+.full{grid-column:1/-1}
+@media(max-width:420px){main{padding:12px}.measure-grid{grid-template-columns:1fr 1fr}.card{padding:14px}}
 </style>
 </head>
 <body>
@@ -34,7 +42,6 @@ nav button{min-width:100px;font-size:12px;padding:12px 7px}
 <h2>✂ ROSHAN JI TAILOR</h2>
 <p>Smart Tailoring Shop Management</p>
 </header>
-
 <main>
 <div class="stats">
 <div class="card"><small>कुल ग्राहक</small><h2 id="totalCustomers">0</h2></div>
@@ -42,7 +49,6 @@ nav button{min-width:100px;font-size:12px;padding:12px 7px}
 <div class="card"><small>कुल कमाई</small><h2 id="totalIncome">₹0</h2></div>
 <div class="card"><small>बाकी पेमेंट</small><h2 id="pending">₹0</h2></div>
 </div>
-
 <nav>
 <button onclick="show('customers')">ग्राहक</button>
 <button onclick="show('orders')">ऑर्डर</button>
@@ -66,9 +72,9 @@ nav button{min-width:100px;font-size:12px;padding:12px 7px}
 <h3>✂ नया सिलाई ऑर्डर</h3>
 <input id="oname" placeholder="ग्राहक का नाम">
 <select id="cloth">
-<option>शर्ट</option><option>पैंट</option>
-<option>कुर्ता</option><option>पायजामा</option>
-<option>ब्लाउज</option><option>अन्य</option>
+<option>शर्ट</option><option>पैंट</option><option>कुर्ता</option>
+<option>पायजामा</option><option>कोट / ब्लेजर</option><option>वेस्टकोट</option>
+<option>शेरवानी</option><option>सूट पैंट</option><option>अन्य</option>
 </select>
 <input id="price" type="number" placeholder="कुल सिलाई पैसे ₹">
 <input id="advance" type="number" placeholder="जमा पैसे ₹">
@@ -80,15 +86,27 @@ nav button{min-width:100px;font-size:12px;padding:12px 7px}
 
 <section id="measure" class="hidden">
 <div class="card">
-<h3>📏 ग्राहक की कपड़ों की नाप</h3>
+<h3>📏 पुरुषों के कपड़ों की नाप</h3>
 <input id="mname" placeholder="ग्राहक का नाम">
-<input id="chest" placeholder="छाती (Chest)">
-<input id="waist" placeholder="कमर (Waist)">
-<input id="shoulder" placeholder="कंधा (Shoulder)">
-<input id="sleeve" placeholder="बाजू (Sleeve)">
-<input id="length" placeholder="लंबाई (Length)">
-<button onclick="addMeasure()">नाप सेव करें</button>
+<select id="garment" onchange="buildMeasureFields()">
+<option value="shirt">शर्ट</option>
+<option value="pant">पैंट</option>
+<option value="kurta">कुर्ता</option>
+<option value="pajama">पायजामा</option>
+<option value="coat">कोट / ब्लेजर</option>
+<option value="waistcoat">वेस्टकोट</option>
+<option value="sherwani">शेरवानी</option>
+<option value="suitpant">सूट पैंट</option>
+<option value="shorts">हाफ पैंट / निकर</option>
+<option value="pathani">पठानी सूट</option>
+</select>
+<div class="measure-help">नीचे चुने हुए कपड़े की नाप भरें। सभी नाप इंच में भरें। जो नाप लागू न हो, उसे खाली छोड़ सकते हैं।</div>
+<div id="measureFields" class="measure-grid"></div>
+<input id="mnote" placeholder="खास निर्देश (जैसे फिटिंग ढीली / टाइट)">
+<button id="measureSaveBtn" onclick="addMeasure()">नाप सेव करें</button>
+<button id="measureCancelBtn" class="secondary hidden" onclick="cancelMeasureEdit()">एडिट रद्द करें</button>
 </div>
+<h3>सेव की गई नाप</h3>
 <div id="measureList"></div>
 </section>
 
@@ -102,79 +120,149 @@ nav button{min-width:100px;font-size:12px;padding:12px 7px}
 let customers=JSON.parse(localStorage.getItem('rjt_customers')||'[]');
 let orders=JSON.parse(localStorage.getItem('rjt_orders')||'[]');
 let measures=JSON.parse(localStorage.getItem('rjt_measures')||'[]');
+let editingMeasureIndex=-1;
+
+const garmentFields={
+shirt:[
+['length','शर्ट लंबाई'],['chest','छाती'],['stomach','पेट'],['waist','कमर'],['seat','सीट / हिप'],
+['shoulder','कंधा'],['sleeve','बाजू लंबाई'],['sleeveRound','बाजू गोलाई'],['biceps','बाइसेप्स'],
+['armhole','आर्महोल'],['collar','कॉलर / गला'],['cuff','कफ'],['bottom','नीचे की गोलाई']
+],
+pant:[
+['length','पैंट पूरी लंबाई'],['waist','कमर'],['hip','हिप / सीट'],['thigh','जांघ'],
+['knee','घुटना'],['bottom','मोहरी / पायंचा'],['inseam','अंदर की लंबाई'],['crotch','क्रॉच'],
+['frontRise','फ्रंट राइज'],['backRise','बैक राइज']
+],
+kurta:[
+['length','कुर्ता लंबाई'],['chest','छाती'],['stomach','पेट'],['waist','कमर'],['seat','सीट / हिप'],
+['shoulder','कंधा'],['sleeve','बाजू लंबाई'],['sleeveRound','बाजू गोलाई'],['armhole','आर्महोल'],
+['neck','गला'],['collar','कॉलर'],['bottom','दामन / घेरा'],['sideSlit','चाक की लंबाई']
+],
+pajama:[
+['length','पायजामा लंबाई'],['waist','कमर'],['hip','हिप'],['thigh','जांघ'],['knee','घुटना'],
+['bottom','मोहरी'],['inseam','अंदर की लंबाई'],['crotch','क्रॉच'],['belt','पट्टी']
+],
+coat:[
+['length','कोट लंबाई'],['chest','छाती'],['stomach','पेट'],['waist','कमर'],['seat','सीट / हिप'],
+['shoulder','कंधा'],['sleeve','बाजू लंबाई'],['biceps','बाइसेप्स'],['armhole','आर्महोल'],
+['backLength','बैक लंबाई'],['frontLength','फ्रंट लंबाई'],['neck','गला'],['lapel','लैपल']
+],
+waistcoat:[
+['length','वेस्टकोट लंबाई'],['chest','छाती'],['stomach','पेट'],['waist','कमर'],['seat','सीट / हिप'],
+['shoulder','कंधा'],['neck','गला'],['armhole','आर्महोल'],['bottom','नीचे की गोलाई']
+],
+sherwani:[
+['length','शेरवानी लंबाई'],['chest','छाती'],['stomach','पेट'],['waist','कमर'],['hip','हिप'],
+['shoulder','कंधा'],['sleeve','बाजू लंबाई'],['sleeveRound','बाजू गोलाई'],['biceps','बाइसेप्स'],
+['armhole','आर्महोल'],['neck','गला'],['collar','कॉलर'],['bottom','घेरा']
+],
+suitpant:[
+['length','पैंट पूरी लंबाई'],['waist','कमर'],['hip','हिप / सीट'],['thigh','जांघ'],
+['knee','घुटना'],['bottom','मोहरी'],['inseam','अंदर की लंबाई'],['crotch','क्रॉच'],
+['frontRise','फ्रंट राइज'],['backRise','बैक राइज']
+],
+shorts:[
+['length','निकर लंबाई'],['waist','कमर'],['hip','हिप'],['thigh','जांघ'],
+['bottom','मोहरी'],['crotch','क्रॉच'],['inseam','अंदर की लंबाई']
+],
+pathani:[
+['length','कमीज लंबाई'],['chest','छाती'],['stomach','पेट'],['waist','कमर'],['seat','सीट'],
+['shoulder','कंधा'],['sleeve','बाजू लंबाई'],['sleeveRound','बाजू गोलाई'],['armhole','आर्महोल'],
+['neck','गला'],['collar','कॉलर'],['bottom','दामन'],['pantLength','सलवार लंबाई'],
+['salwarWaist','सलवार कमर'],['salwarBottom','सलवार मोहरी']
+]
+};
+const garmentNames={shirt:'शर्ट',pant:'पैंट',kurta:'कुर्ता',pajama:'पायजामा',coat:'कोट / ब्लेजर',waistcoat:'वेस्टकोट',sherwani:'शेरवानी',suitpant:'सूट पैंट',shorts:'हाफ पैंट / निकर',pathani:'पठानी सूट'};
 
 function save(){
-localStorage.setItem('rjt_customers',JSON.stringify(customers));
-localStorage.setItem('rjt_orders',JSON.stringify(orders));
-localStorage.setItem('rjt_measures',JSON.stringify(measures));
-render();
+ localStorage.setItem('rjt_customers',JSON.stringify(customers));
+ localStorage.setItem('rjt_orders',JSON.stringify(orders));
+ localStorage.setItem('rjt_measures',JSON.stringify(measures));
+ render();
 }
 function show(id){
-['customers','orders','measure','history'].forEach(x=>{
-document.getElementById(x).classList.toggle('hidden',x!==id);
-});
+ ['customers','orders','measure','history'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
 }
 function addCustomer(){
-let name=document.getElementById('cname').value.trim();
-let phone=document.getElementById('phone').value.trim();
-if(!name){alert('ग्राहक का नाम लिखें');return}
-customers.push({name,phone});
-document.getElementById('cname').value='';
-document.getElementById('phone').value='';
-save();alert('ग्राहक सेव हो गया');
+ let name=document.getElementById('cname').value.trim(),phone=document.getElementById('phone').value.trim();
+ if(!name){alert('ग्राहक का नाम लिखें');return}
+ customers.push({name,phone});
+ document.getElementById('cname').value='';document.getElementById('phone').value='';
+ save();alert('ग्राहक सेव हो गया');
 }
 function addOrder(){
-let name=document.getElementById('oname').value.trim();
-let cloth=document.getElementById('cloth').value;
-let price=Number(document.getElementById('price').value);
-let advance=Number(document.getElementById('advance').value);
-let delivery=document.getElementById('delivery').value;
-if(!name||!price||price<0||advance<0||advance>price){
-alert('नाम और सही पैसे भरें');return;
+ let name=document.getElementById('oname').value.trim(),cloth=document.getElementById('cloth').value;
+ let price=Number(document.getElementById('price').value),advance=Number(document.getElementById('advance').value);
+ let delivery=document.getElementById('delivery').value;
+ if(!name||!price||price<0||advance<0||advance>price){alert('नाम और सही पैसे भरें');return}
+ orders.push({name,cloth,price,advance,delivery,date:new Date().toLocaleDateString('hi-IN')});
+ ['oname','price','advance','delivery'].forEach(x=>document.getElementById(x).value='');
+ save();alert('ऑर्डर सेव हो गया');
 }
-orders.push({name,cloth,price,advance,delivery,date:new Date().toLocaleDateString('hi-IN')});
-['oname','price','advance','delivery'].forEach(x=>document.getElementById(x).value='');
-save();alert('ऑर्डर सेव हो गया');
+function buildMeasureFields(values={}){
+ const type=document.getElementById('garment').value;
+ document.getElementById('measureFields').innerHTML=garmentFields[type].map(([key,label])=>
+ `<input type="number" step="0.1" inputmode="decimal" id="mf_${key}" placeholder="${label} (इंच)" value="${safe(values[key]||'')}">`
+ ).join('');
 }
 function addMeasure(){
-let name=document.getElementById('mname').value.trim();
-if(!name){alert('ग्राहक का नाम लिखें');return}
-let data={name};
-['chest','waist','shoulder','sleeve','length'].forEach(x=>{
-data[x]=document.getElementById(x).value;
-document.getElementById(x).value='';
-});
-measures.push(data);
-document.getElementById('mname').value='';
-save();alert('नाप सेव हो गई');
+ let name=document.getElementById('mname').value.trim(),type=document.getElementById('garment').value;
+ if(!name){alert('ग्राहक का नाम लिखें');return}
+ let data={name,type,garment:garmentNames[type],note:document.getElementById('mnote').value.trim(),unit:'इंच'};
+ let count=0;
+ garmentFields[type].forEach(([key])=>{let el=document.getElementById('mf_'+key);data[key]=el?el.value.trim():'';if(data[key]!=='')count++});
+ if(!count){alert('कम से कम एक नाप भरें');return}
+ if(editingMeasureIndex>=0){measures[editingMeasureIndex]=data}else{measures.push(data)}
+ cancelMeasureEdit();save();alert('नाप सेव हो गई');
+}
+function editMeasure(index){
+ const m=measures[index],type=m.type&&garmentFields[m.type]?m.type:'shirt';
+ editingMeasureIndex=index;
+ document.getElementById('mname').value=m.name||'';
+ document.getElementById('garment').value=type;
+ document.getElementById('mnote').value=m.note||'';
+ buildMeasureFields(m);
+ document.getElementById('measureSaveBtn').textContent='बदली हुई नाप सेव करें';
+ document.getElementById('measureCancelBtn').classList.remove('hidden');
+ document.getElementById('measure').scrollIntoView({behavior:'smooth'});
+}
+function cancelMeasureEdit(){
+ editingMeasureIndex=-1;
+ document.getElementById('mname').value='';
+ document.getElementById('mnote').value='';
+ document.getElementById('garment').value='shirt';
+ buildMeasureFields();
+ document.getElementById('measureSaveBtn').textContent='नाप सेव करें';
+ document.getElementById('measureCancelBtn').classList.add('hidden');
 }
 function removeItem(type,index){
-if(!confirm('क्या आप इसे हटाना चाहते हैं?'))return;
-if(type==='customer')customers.splice(index,1);
-if(type==='order')orders.splice(index,1);
-if(type==='measure')measures.splice(index,1);
-save();
+ if(!confirm('क्या आप इसे हटाना चाहते हैं?'))return;
+ if(type==='customer')customers.splice(index,1);
+ if(type==='order')orders.splice(index,1);
+ if(type==='measure')measures.splice(index,1);
+ save();
 }
 function render(){
-document.getElementById('totalCustomers').textContent=customers.length;
-document.getElementById('totalOrders').textContent=orders.length;
-let income=orders.reduce((s,o)=>s+o.advance,0);
-let pending=orders.reduce((s,o)=>s+o.price-o.advance,0);
-document.getElementById('totalIncome').textContent='₹'+income;
-document.getElementById('pending').textContent='₹'+pending;
-
-document.getElementById('customerList').innerHTML=customers.map((c,i)=>
-`<div class="card"><div class="row"><b>${safe(c.name)}</b><button class="delete" onclick="removeItem('customer',${i})">हटाएँ</button></div><small>${safe(c.phone)}</small></div>`).join('')||'अभी कोई ग्राहक नहीं है';
-
-document.getElementById('orderList').innerHTML=orders.map((o,i)=>
-`<div class="card order"><div class="row"><b>${safe(o.name)}</b><button class="delete" onclick="removeItem('order',${i})">हटाएँ</button></div><p>${safe(o.cloth)} · ₹${o.price}</p><p>जमा: ₹${o.advance} | बाकी: ₹${o.price-o.advance}</p><small>डिलीवरी: ${safe(o.delivery||'तय नहीं')}</small></div>`).join('')||'अभी कोई ऑर्डर नहीं है';
-
-document.getElementById('measureList').innerHTML=measures.map((m,i)=>
-`<div class="card"><div class="row"><b>${safe(m.name)}</b><button class="delete" onclick="removeItem('measure',${i})">हटाएँ</button></div><p>छाती: ${safe(m.chest)} | कमर: ${safe(m.waist)}</p><p>कंधा: ${safe(m.shoulder)} | बाजू: ${safe(m.sleeve)}</p><p>लंबाई: ${safe(m.length)}</p></div>`).join('');
+ document.getElementById('totalCustomers').textContent=customers.length;
+ document.getElementById('totalOrders').textContent=orders.length;
+ let income=orders.reduce((s,o)=>s+Number(o.advance||0),0);
+ let pending=orders.reduce((s,o)=>s+Number(o.price||0)-Number(o.advance||0),0);
+ document.getElementById('totalIncome').textContent='₹'+income;
+ document.getElementById('pending').textContent='₹'+pending;
+ document.getElementById('customerList').innerHTML=customers.map((c,i)=>
+ `<div class="card"><div class="row"><b>${safe(c.name)}</b><button class="delete" onclick="removeItem('customer',${i})">हटाएँ</button></div><small>${safe(c.phone)}</small></div>`).join('')||'अभी कोई ग्राहक नहीं है';
+ document.getElementById('orderList').innerHTML=orders.map((o,i)=>
+ `<div class="card order"><div class="row"><b>${safe(o.name)}</b><button class="delete" onclick="removeItem('order',${i})">हटाएँ</button></div><p>${safe(o.cloth)} · ₹${o.price}</p><p>जमा: ₹${o.advance} | बाकी: ₹${Number(o.price)-Number(o.advance)}</p><small>डिलीवरी: ${safe(o.delivery||'तय नहीं')}</small></div>`).join('')||'अभी कोई ऑर्डर नहीं है';
+ document.getElementById('measureList').innerHTML=measures.map((m,i)=>{
+  let fields=garmentFields[m.type]||[['chest','छाती'],['waist','कमर'],['shoulder','कंधा'],['sleeve','बाजू'],['length','लंबाई']];
+  let vals=fields.filter(([key])=>m[key]!==undefined&&m[key]!=='').map(([key,label])=>`<span>${label}: <b>${safe(m[key])}"</b></span>`).join('');
+  return `<div class="card measure-item"><div class="row"><b>${safe(m.name)}</b><button class="delete" onclick="removeItem('measure',${i})">हटाएँ</button></div><p class="tag">${safe(m.garment||'पुरानी नाप')}</p><div class="measure-values">${vals}</div>${m.note?`<p>निर्देश: ${safe(m.note)}</p>`:''}<button class="edit" onclick="editMeasure(${i})">नाप एडिट करें</button></div>`;
+ }).join('')||'अभी कोई नाप सेव नहीं है';
 }
 function safe(s){
-return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+buildMeasureFields();
 render();
 </script>
 </body>
